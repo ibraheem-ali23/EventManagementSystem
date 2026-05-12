@@ -1,0 +1,108 @@
+@model EventManagementSystem.Models.Event
+@{
+    ViewData["Title"] = "Event Details";
+}
+
+<div class="d-flex align-items-center mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary me-3">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="mb-0"><i class="bi bi-calendar-event me-2 text-primary"></i>Event Details</h2>
+    <div class="ms-auto d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-sm">
+            <i class="bi bi-pencil me-1"></i>Edit
+        </a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger btn-sm">
+            <i class="bi bi-trash me-1"></i>Delete
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-5 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Event Information</h5>
+            </div>
+            <div class="card-body">
+                <h4 class="fw-bold mb-3">@Model.Title</h4>
+
+                <div class="mb-3">
+                    <label class="text-muted small text-uppercase fw-semibold">Description</label>
+                    <p class="mb-0">@Model.Description</p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="text-muted small text-uppercase fw-semibold">Date &amp; Time</label>
+                    <p class="mb-0">
+                        <i class="bi bi-calendar me-2 text-primary"></i>
+                        @Model.Date.ToString("dddd, MMMM dd, yyyy")
+                        <br>
+                        <i class="bi bi-clock me-2 text-primary"></i>
+                        @Model.Date.ToString("HH:mm")
+                    </p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="text-muted small text-uppercase fw-semibold">Location</label>
+                    <p class="mb-0">
+                        <i class="bi bi-geo-alt me-2 text-danger"></i>@Model.Location
+                    </p>
+                </div>
+
+                <div>
+                    <label class="text-muted small text-uppercase fw-semibold">Total Registrations</label>
+                    <p class="mb-0">
+                        <span class="badge bg-info text-dark fs-6">@Model.Registrations.Count</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-people me-2"></i>Registered Attendees
+                    <span class="badge bg-light text-dark ms-2">@Model.Registrations.Count</span>
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.Registrations.Any())
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-people display-4 d-block mb-3"></i>
+                        <p>No registrations yet for this event.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Registered At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var reg in Model.Registrations)
+                                {
+                                    <tr>
+                                        <td>@reg.Id</td>
+                                        <td>@reg.User.Name</td>
+                                        <td>@reg.User.Email</td>
+                                        <td class="text-muted small">@reg.RegisteredAt.ToString("MMM dd, yyyy HH:mm")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

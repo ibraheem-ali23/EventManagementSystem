@@ -1,0 +1,142 @@
+@model EventManagementSystem.Models.Event
+@{
+    ViewData["Title"] = Model.Title;
+    bool isRegistered = ViewBag.IsRegistered;
+    bool isLoggedIn = ViewBag.IsLoggedIn;
+    bool isAdmin = Context.Session.GetString("IsAdmin") == "true";
+    bool isPast = Model.Date < DateTime.Now;
+}
+
+<div class="d-flex align-items-center mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary me-3">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="mb-0"><i class="bi bi-calendar-event me-2 text-primary"></i>Event Details</h2>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mb-4">
+        <div class="card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h3 class="fw-bold mb-0">@Model.Title</h3>
+                    @if (isPast)
+                    {
+                        <span class="badge bg-secondary fs-6">Past Event</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success fs-6">Upcoming</span>
+                    }
+                </div>
+
+                <p class="text-muted lead">@Model.Description</p>
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary bg-opacity-10 rounded p-2 me-3">
+                                <i class="bi bi-calendar2 text-primary fs-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small">Date</div>
+                                <div class="fw-semibold">@Model.Date.ToString("MMMM dd, yyyy")</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-info bg-opacity-10 rounded p-2 me-3">
+                                <i class="bi bi-clock text-info fs-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small">Time</div>
+                                <div class="fw-semibold">@Model.Date.ToString("HH:mm")</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-danger bg-opacity-10 rounded p-2 me-3">
+                                <i class="bi bi-geo-alt text-danger fs-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small">Location</div>
+                                <div class="fw-semibold">@Model.Location</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success bg-opacity-10 rounded p-2 me-3">
+                                <i class="bi bi-people text-success fs-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small">Attendees</div>
+                                <div class="fw-semibold">@Model.Registrations.Count registered</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="bi bi-ticket-perforated me-2"></i>Registration</h5>
+            </div>
+            <div class="card-body p-4 text-center">
+                @if (isAdmin)
+                {
+                    <p class="text-muted mb-3">Admins manage events, not register for them.</p>
+                    <a asp-controller="Event" asp-action="Edit" asp-route-id="@Model.Id"
+                       class="btn btn-warning w-100 mb-2">
+                        <i class="bi bi-pencil me-2"></i>Edit Event
+                    </a>
+                    <a asp-controller="Event" asp-action="Index" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-left me-2"></i>Back to Admin
+                    </a>
+                }
+                else if (isPast)
+                {
+                    <i class="bi bi-calendar-x display-4 text-muted d-block mb-3"></i>
+                    <p class="text-muted">This event has already taken place.</p>
+                }
+                else if (!isLoggedIn)
+                {
+                    <i class="bi bi-lock display-4 text-muted d-block mb-3"></i>
+                    <p class="text-muted mb-3">Please login to register for this event.</p>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-primary w-100 mb-2">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-person-plus me-2"></i>Create Account
+                    </a>
+                }
+                else if (isRegistered)
+                {
+                    <i class="bi bi-check-circle display-4 text-success d-block mb-3"></i>
+                    <p class="text-success fw-semibold mb-3">You are registered!</p>
+                    <a asp-controller="Registration" asp-action="MyEvents" class="btn btn-success w-100">
+                        <i class="bi bi-bookmark-check me-2"></i>View My Events
+                    </a>
+                }
+                else
+                {
+                    <i class="bi bi-calendar-plus display-4 text-primary d-block mb-3"></i>
+                    <p class="text-muted mb-3">Secure your spot now!</p>
+                    <form asp-controller="Registration" asp-action="Register" method="post">
+                        <input type="hidden" name="eventId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-primary w-100 btn-lg">
+                            <i class="bi bi-check-circle me-2"></i>Register for Event
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

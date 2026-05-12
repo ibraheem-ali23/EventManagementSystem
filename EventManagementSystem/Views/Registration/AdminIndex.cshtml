@@ -1,0 +1,65 @@
+@model IEnumerable<EventManagementSystem.Models.Registration>
+@{
+    ViewData["Title"] = "All Registrations";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-list-check me-2 text-primary"></i>All Registrations</h2>
+    <span class="badge bg-primary fs-6">@Model.Count() Total</span>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center py-5">
+        <i class="bi bi-inbox display-4 d-block mb-3"></i>
+        <h5>No registrations found.</h5>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Event</th>
+                            <th>Event Date</th>
+                            <th>Registered At</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var reg in Model)
+                        {
+                            <tr>
+                                <td class="text-muted">@reg.Id</td>
+                                <td><strong>@reg.User.Name</strong></td>
+                                <td class="text-muted">@reg.User.Email</td>
+                                <td>@reg.Event.Title</td>
+                                <td>
+                                    <small>@reg.Event.Date.ToString("MMM dd, yyyy")</small>
+                                </td>
+                                <td>
+                                    <small class="text-muted">@reg.RegisteredAt.ToString("MMM dd, yyyy HH:mm")</small>
+                                </td>
+                                <td class="text-center">
+                                    <form asp-action="AdminDelete" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@reg.Id" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                onclick="return confirm('Remove this registration?')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

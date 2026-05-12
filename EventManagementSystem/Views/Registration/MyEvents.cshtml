@@ -1,0 +1,85 @@
+@model IEnumerable<EventManagementSystem.Models.Registration>
+@{
+    ViewData["Title"] = "My Events";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-bookmark-check me-2 text-primary"></i>My Events</h2>
+    <a asp-controller="PublicEvents" asp-action="Index" class="btn btn-outline-primary">
+        <i class="bi bi-plus me-2"></i>Browse More Events
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <i class="bi bi-bookmark-x display-1 text-muted d-block mb-3"></i>
+        <h4 class="text-muted">You haven't registered for any events yet.</h4>
+        <p class="text-muted mb-4">Explore available events and secure your spot!</p>
+        <a asp-controller="PublicEvents" asp-action="Index" class="btn btn-primary btn-lg">
+            <i class="bi bi-calendar3 me-2"></i>Browse Events
+        </a>
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var reg in Model)
+        {
+            bool isPast = reg.Event.Date < DateTime.Now;
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 @(isPast ? "border-secondary opacity-75" : "border-success")">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">@reg.Event.Title</h5>
+                            @if (isPast)
+                            {
+                                <span class="badge bg-secondary">Past</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Upcoming</span>
+                            }
+                        </div>
+
+                        <p class="text-muted small mb-3">
+                            @(reg.Event.Description.Length > 100
+                                ? reg.Event.Description.Substring(0, 100) + "..."
+                                : reg.Event.Description)
+                        </p>
+
+                        <div class="border-top pt-3">
+                            <p class="mb-1 small">
+                                <i class="bi bi-calendar me-2 text-primary"></i>
+                                @reg.Event.Date.ToString("MMMM dd, yyyy") at @reg.Event.Date.ToString("HH:mm")
+                            </p>
+                            <p class="mb-1 small">
+                                <i class="bi bi-geo-alt me-2 text-danger"></i>@reg.Event.Location
+                            </p>
+                            <p class="mb-0 small text-muted">
+                                <i class="bi bi-clock-history me-2"></i>
+                                Registered: @reg.RegisteredAt.ToString("MMM dd, yyyy")
+                            </p>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 d-flex gap-2">
+                        <a asp-controller="PublicEvents" asp-action="Details" asp-route-id="@reg.Event.Id"
+                           class="btn btn-outline-primary btn-sm flex-grow-1">
+                            <i class="bi bi-eye me-1"></i>View
+                        </a>
+                        @if (!isPast)
+                        {
+                            <form asp-controller="Registration" asp-action="Cancel" method="post">
+                                <input type="hidden" name="id" value="@reg.Id" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm"
+                                        onclick="return confirm('Cancel registration for this event?')">
+                                    <i class="bi bi-x-circle me-1"></i>Cancel
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
